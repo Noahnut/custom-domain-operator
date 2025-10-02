@@ -92,15 +92,13 @@ func (r *CustomDomainReconciler) reconcileIngressRouter(
 
 	switch template.Spec.IngressClassName {
 	case IngressClassNameNginx:
-		context.TODO()
+		return r.reconcileIngressRouterNginx(ctx, ingressRouter, template)
 	case IngressClassNameTraefik:
 		return r.reconcileIngressRouterTraefik(ctx, ingressRouter, template)
 	default:
 		log.Error(fmt.Errorf("invalid ingress class name: %s", template.Spec.IngressClassName), "invalid ingress class name")
 		return fmt.Errorf("invalid ingress class name: %s", template.Spec.IngressClassName)
 	}
-
-	return nil
 }
 
 func (r *CustomDomainReconciler) reconcileIngressRouterTLS(
@@ -282,6 +280,19 @@ func (r *CustomDomainReconciler) reconcileIngressRouterTraefik(
 
 		log.Info("traefik ingress router", "result", result)
 	}
+
+	return nil
+}
+
+func (r *CustomDomainReconciler) reconcileIngressRouterNginx(
+	ctx context.Context,
+	customdomain *networkingv1alpha1.CustomDomain,
+	template *networkingv1alpha1.CustomDomainTemplate,
+) error {
+	log := logf.FromContext(ctx)
+
+	log.Info("hosts", "hosts", customdomain.Spec.TemplateData.Hosts)
+	log.Info("template", "template", template)
 
 	return nil
 }

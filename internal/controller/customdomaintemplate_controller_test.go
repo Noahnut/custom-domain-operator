@@ -22,7 +22,6 @@ import (
 
 var _ = Describe("IngressTemplate Controller", func() {
 	Context("When reconciling a resource", func() {
-		const resourceName = "test-resource"
 
 		BeforeEach(func() {
 
