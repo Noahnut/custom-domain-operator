@@ -1,0 +1,5 @@
+## Append samples of your project ##
+resources:
+- networking_v1alpha1_ingressrouter.yaml
+- networking_v1alpha1_ingresstemplate.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples

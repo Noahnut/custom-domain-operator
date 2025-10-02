@@ -1,0 +1,89 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  name: customdomains.networking.customdomain.com
+spec:
+  group: networking.customdomain.com
+  names:
+    categories:
+    - networking
+    kind: CustomDomain
+    listKind: CustomDomainList
+    plural: customdomains
+    shortNames:
+    - ir
+    singular: customdomain
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: spec defines the desired state of IngressRouter
+            properties:
+              templateData:
+                properties:
+                  hosts:
+                    items:
+                      type: string
+                    type: array
+                type: object
+              templateName:
+                description: foo is an example field of CustomDomain. Edit customdomain_types.go
+                  to remove/update
+                type: string
+              tls:
+                properties:
+                  email:
+                    type: string
+                  enabled:
+                    type: boolean
+                  options:
+                    additionalProperties:
+                      type: string
+                    type: object
+                  server:
+                    type: string
+                type: object
+            required:
+            - templateName
+            type: object
+          status:
+            description: status defines the observed state of IngressRouter
+            properties:
+              ready:
+                description: |-
+                  INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
+                  Important: Run "make" to regenerate code after modifying this file
+                type: boolean
+            required:
+            - ready
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
