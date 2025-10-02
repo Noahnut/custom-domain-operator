@@ -39,13 +39,17 @@ type CustomDomainReconciler struct {
 	Scheme *runtime.Scheme
 }
 
+const (
+	IngressClassNameNginx   = "nginx"
+	IngressClassNameTraefik = "traefik"
+)
+
 // +kubebuilder:rbac:groups=networking.customdomain.com,resources=customdomainingressrouters,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=networking.customdomain.com,resources=customdomainingressrouters/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups=networking.customdomain.com,resources=customdomainingressrouters/finalizers,verbs=update
 // +kubebuilder:rbac:groups=networking.k8s.io,resources=ingresses,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=cert-manager.io,resources=certificates,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=networking.customdomain.com,resources=ingresstemplates,verbs=get;list;watch
-
 // For more details, check Reconcile and its Result here:
 // - https://pkg.go.dev/sigs.k8s.io/controller-runtime@v0.21.0/pkg/reconcile
 // ... existing code ...
@@ -81,15 +85,15 @@ func (r *CustomDomainReconciler) reconcileIngressRouter(
 	log := logf.FromContext(ctx)
 
 	if ingressRouter.Spec.TLS.Enabled {
-		if _, err := r.reconcileIngressRouterTLS(ctx, ingressRouter, template); err != nil {
+		if err := r.reconcileIngressRouterTLS(ctx, ingressRouter, template); err != nil {
 			return err
 		}
 	}
 
 	switch template.Spec.IngressClassName {
-	case "nginx":
+	case IngressClassNameNginx:
 		context.TODO()
-	case "traefik":
+	case IngressClassNameTraefik:
 		return r.reconcileIngressRouterTraefik(ctx, ingressRouter, template)
 	default:
 		log.Error(fmt.Errorf("invalid ingress class name: %s", template.Spec.IngressClassName), "invalid ingress class name")
@@ -103,19 +107,19 @@ func (r *CustomDomainReconciler) reconcileIngressRouterTLS(
 	ctx context.Context,
 	customdomain *networkingv1alpha1.CustomDomain,
 	template *networkingv1alpha1.CustomDomainTemplate,
-) (ctrl.Result, error) {
+) error {
 	log := logf.FromContext(ctx)
 
 	ingresClass := ""
 
 	switch template.Spec.IngressClassName {
-	case "nginx":
+	case IngressClassNameNginx:
 		ingresClass = "nginx"
-	case "traefik":
+	case IngressClassNameTraefik:
 		ingresClass = "traefik"
 	default:
 		log.Error(fmt.Errorf("invalid ingress class name: %s", template.Spec.IngressClassName), "invalid ingress class name")
-		return ctrl.Result{}, fmt.Errorf("invalid ingress class name: %s", template.Spec.IngressClassName)
+		return fmt.Errorf("invalid ingress class name: %s", template.Spec.IngressClassName)
 	}
 
 	hosts := customdomain.Spec.TemplateData.Hosts
@@ -134,7 +138,7 @@ func (r *CustomDomainReconciler) reconcileIngressRouterTLS(
 		hasTLSSecret, err := r.hasTLSSecret(ctx, customdomain.Namespace, host)
 		log.Info("hasTLSSecret", "hasTLSSecret", hasTLSSecret)
 		if err != nil {
-			return ctrl.Result{}, err
+			return err
 		}
 
 		if hasTLSSecret {
@@ -180,7 +184,7 @@ func (r *CustomDomainReconciler) reconcileIngressRouterTLS(
 		})
 		if err != nil {
 			log.Error(err, "failed to create or update issuer")
-			return ctrl.Result{}, err
+			return err
 		}
 
 		log.Info("issuer", "result", result)
@@ -210,13 +214,13 @@ func (r *CustomDomainReconciler) reconcileIngressRouterTLS(
 
 		if err != nil {
 			log.Error(err, "failed to create or update certificate")
-			return ctrl.Result{}, err
+			return err
 		}
 
 		log.Info("certificate", "result", result)
 	}
 
-	return ctrl.Result{}, nil
+	return nil
 }
 
 func (r *CustomDomainReconciler) reconcileIngressRouterTraefik(
@@ -253,14 +257,14 @@ func (r *CustomDomainReconciler) reconcileIngressRouterTraefik(
 		}
 
 		result, err := ctrl.CreateOrUpdate(ctx, r.Client, traefikIngressRouter, func() error {
-			builder := TraefikBuilder{
+			traefikBuilder := TraefikBuilder{
 				ctx:                          ctx,
 				traefikIngressRouterTemplate: template.Spec.ControllerSpecificConfig.Traefik,
 				hostName:                     host,
 				TLSEnabled:                   customdomain.Spec.TLS.Enabled,
 			}
 
-			spec, err := builder.Build()
+			spec, err := traefikBuilder.Build()
 			if err != nil {
 				return err
 			}
