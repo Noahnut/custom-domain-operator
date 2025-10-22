@@ -22,21 +22,15 @@ import (
 
 // CustomDomainSpec defines the desired state of CustomDomain
 type CustomDomainSpec struct {
-	// INSERT ADDITIONAL SPEC FIELDS - desired state of cluster
-	// Important: Run "make" to regenerate code after modifying this file
-	// The following markers will use OpenAPI v3 schema to validate the value
-	// More info: https://book.kubebuilder.io/reference/markers/crd-validation.html
 
-	// foo is an example field of CustomDomain. Edit customdomain_types.go to remove/update
-	TemplateName string       `json:"templateName"`
-	TemplateData TemplateData `json:"templateData,omitempty"`
+	// +required
+	TemplateName string `json:"templateName"`
+
+	// +optional
+	Hosts []string `json:"hosts,omitempty"`
 
 	// +optional
 	TLS TLS `json:"tls,omitempty"`
-}
-
-type TemplateData struct {
-	Hosts []string `json:"hosts,omitempty"`
 }
 
 type TLS struct {

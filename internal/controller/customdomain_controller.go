@@ -40,7 +40,6 @@ type CustomDomainReconciler struct {
 }
 
 const (
-	IngressClassNameNginx   = "nginx"
 	IngressClassNameTraefik = "traefik"
 )
 
@@ -91,8 +90,6 @@ func (r *CustomDomainReconciler) reconcileIngressRouter(
 	}
 
 	switch template.Spec.IngressClassName {
-	case IngressClassNameNginx:
-		return r.reconcileIngressRouterNginx(ctx, ingressRouter, template)
 	case IngressClassNameTraefik:
 		return r.reconcileIngressRouterTraefik(ctx, ingressRouter, template)
 	default:
@@ -111,16 +108,11 @@ func (r *CustomDomainReconciler) reconcileIngressRouterTLS(
 	ingresClass := ""
 
 	switch template.Spec.IngressClassName {
-	case IngressClassNameNginx:
-		ingresClass = "nginx"
 	case IngressClassNameTraefik:
 		ingresClass = "traefik"
-	default:
-		log.Error(fmt.Errorf("invalid ingress class name: %s", template.Spec.IngressClassName), "invalid ingress class name")
-		return fmt.Errorf("invalid ingress class name: %s", template.Spec.IngressClassName)
 	}
 
-	hosts := customdomain.Spec.TemplateData.Hosts
+	hosts := customdomain.Spec.Hosts
 
 	log.Info("hosts", "hosts", hosts)
 
@@ -228,9 +220,9 @@ func (r *CustomDomainReconciler) reconcileIngressRouterTraefik(
 ) error {
 	log := logf.FromContext(ctx)
 
-	log.Info("hosts", "hosts", customdomain.Spec.TemplateData.Hosts)
+	log.Info("hosts", "hosts", customdomain.Spec.Hosts)
 
-	for _, host := range customdomain.Spec.TemplateData.Hosts {
+	for _, host := range customdomain.Spec.Hosts {
 		traefikIngressRouter := &unstructured.Unstructured{}
 
 		ingrssRouterName := getIngressRouterName(host)
@@ -291,9 +283,7 @@ func (r *CustomDomainReconciler) reconcileIngressRouterNginx(
 ) error {
 	log := logf.FromContext(ctx)
 
-	log.Info("hosts", "hosts", customdomain.Spec.TemplateData.Hosts)
-	log.Info("template", "template", template)
-
+	log.Info("hosts", "hosts", customdomain.Spec.Hosts)
 	return nil
 }
 

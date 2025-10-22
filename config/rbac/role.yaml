@@ -5,21 +5,8 @@ metadata:
   name: manager-role
 rules:
 - apiGroups:
-  - cert-manager.io
-  resources:
-  - certificates
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
   - networking.customdomain.com
   resources:
-  - customdomainingressrouters
   - ingresstemplates
   verbs:
   - create
@@ -32,28 +19,14 @@ rules:
 - apiGroups:
   - networking.customdomain.com
   resources:
-  - customdomainingressrouters/finalizers
   - ingresstemplates/finalizers
   verbs:
   - update
 - apiGroups:
   - networking.customdomain.com
   resources:
-  - customdomainingressrouters/status
   - ingresstemplates/status
   verbs:
   - get
   - patch
   - update
-- apiGroups:
-  - networking.k8s.io
-  resources:
-  - ingresses
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch

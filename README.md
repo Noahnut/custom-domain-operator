@@ -1,14 +1,14 @@
 # custom-domain-operator
 Kubernetes operator that automates custom domain routing and TLS certificates. It introduces two CRDs to declaratively manage routing and certificates:
 
-- `CustomDomainTemplate`: define a reusable routing template (currently supports `traefik`; `nginx` is planned) including entry points, routers, middlewares, and services.
+- `CustomDomainTemplate`: define a reusable routing template (currently supports `traefik`;) including entry points, routers, middlewares, and services.
 - `CustomDomain`: declare per-domain intent by referencing a template, listing hosts, and optionally enabling TLS; the operator reconciles underlying Traefik `IngressRoute`s and cert-manager resources for you.
 
 ## Description
 This operator, built with Kubebuilder, provides a clean, declarative workflow for custom-domain traffic and certificate lifecycle management.
 
 - **CustomDomainTemplate (`networking.customdomain.com/v1alpha1`)**
-  - `spec.ingressClassName`: supported values are `traefik` (available) and `nginx` (reserved for future work).
+  - `spec.ingressClassName`: supported values are `traefik` (available).
   - `spec.controllerSpecificConfig.traefik`: define `entryPoints`, and `routers` (each router has `kind`, `match` as a text/template, optional `priority`, `middlewares`, and `services`).
   - The `match` field supports Go text/template. The operator renders it with `host` for each declared DNS name.
 
@@ -119,10 +119,9 @@ metadata:
   name: my-example
 spec:
   templateName: traefik-template
-  templateData:
-    hosts:
-      - example.com
-      - www.example.com
+  hosts:
+    - example.com
+    - www.example.com
   tls:
     enabled: true
     email: admin@example.com
